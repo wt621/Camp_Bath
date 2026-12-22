@@ -1,6 +1,24 @@
 require 'capybara/rspec'
 require 'selenium-webdriver'
 
+module ChromeResetWithoutWildcard
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    types = params[:storageTypes].to_s.split(",")
+    super("Network.clearBrowserCookies") if types.delete("cookies")
+
+    origin = Capybara.current_session.server&.base_url
+    super(cmd, params.merge(origin: origin, storageTypes: types.join(","))) if origin && types.any?
+  end
+end
+
+if Gem.loaded_specs.fetch("capybara").version == Gem::Version.new("3.40.0")
+  Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcard)
+end
+
 if ENV['CI']
 
   Capybara.register_driver :remote_chrome do |app|
