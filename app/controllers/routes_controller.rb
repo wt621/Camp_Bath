@@ -21,7 +21,7 @@ class RoutesController < ApplicationController
     end
 
     response = Faraday.post(
-      "https://routes.googleapis.com/directions/v2:computeRoutes"
+      Rails.configuration.x.google_routes_api_url
     ) do |request|
       request.headers["Content-Type"] = "application/json"
       request.headers["X-Goog-Api-Key"] =
